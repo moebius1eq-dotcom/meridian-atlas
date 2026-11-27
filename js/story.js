@@ -87,7 +87,7 @@ export function initStory({ C, viewer, root, chapterLabel, onExplore }) {
       <h2>Every site, <em>live</em>. Go anywhere.</h2>
       <p class="lede">Spin the globe, search any address, or dive to street level and see each project in 3D.</p>
       <button class="pill big" data-explore>Explore the globe <span aria-hidden="true">→</span></button>
-      <p class="copyright">© ${new Date().getFullYear()} Meridian. All rights reserved.</p>
+      <p class="copyright">© ${new Date().getFullYear()} Multiplicity LLC. All rights reserved.</p>
     </section>`);
 
   root.innerHTML = html.join('');

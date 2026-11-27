@@ -1,6 +1,6 @@
 # Meridian — portfolio globe
 
-© 2026 Meridian. All rights reserved. This is proprietary; see [LICENSE](LICENSE).
+© 2026 Multiplicity LLC. All rights reserved. This is proprietary; see [LICENSE](LICENSE).
 
 A scroll-driven 3D globe of every project, with a page per project showing a 3D view, updates, drawings, proposals and materials.
 
