@@ -1,7 +1,8 @@
 import { PROJECTS, fmtMoney, statusClass, esc } from './data.js';
 import { initBuildings } from './buildings.js';
 import { GOOGLE_MAPS_API_KEY } from './config.js';
-import { initStory } from './story.js';
+import { initStory, ROUTE } from './story.js';
+import { prefetchSites } from './prefetch.js';
 
 const C = window.Cesium;
 const $ = id => document.getElementById(id);
@@ -34,6 +35,7 @@ scene.globe.baseColor = C.Color.fromCssColorString('#cfd8dc');
 scene.globe.showGroundAtmosphere = true;
 scene.skyAtmosphere.show = false;   // its glow draws a dark rim against the ivory page
 scene.globe.maximumScreenSpaceError = 1.5;
+scene.globe.tileCacheSize = 1000;   // keep visited sites in memory so revisiting is instant
 const ssc = scene.screenSpaceCameraController;
 ssc.minimumZoomDistance = 120;
 ssc.maximumZoomDistance = 40_000_000;
@@ -358,3 +360,8 @@ if (focus) {
 } else {
   setMode('story');
 }
+
+// Download every site's imagery and buildings in the background, in story order (the site
+// being opened goes first), so each one is ready before the camera gets there
+const order = [focus, ...ROUTE.map(id => PROJECTS.find(p => p.id === id)), ...PROJECTS].filter((p, i, a) => p && a.indexOf(p) === i);
+setTimeout(() => prefetchSites(order, { imagery: SATELLITE, labels: PLACE_LABELS, buildings }), 1200);

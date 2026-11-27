@@ -3,7 +3,7 @@
 import { PROJECTS, fmtMoney, fmtDate, esc } from './data.js';
 
 // Route around the world, in story order
-const ROUTE = ['northlight-terminal', 'harbourline-tower', 'savanna-science-museum', 'tidewater-campus', 'aoyama-vertical', 'kestrel-crossing', 'arena-solara'];
+export const ROUTE = ['northlight-terminal', 'harbourline-tower', 'savanna-science-museum', 'tidewater-campus', 'aoyama-vertical', 'kestrel-crossing', 'arena-solara'];
 // How each site is framed: range (m), heading and pitch (deg); the camera orbits by `drift` degrees while you read
 const SHOTS = {
   tower: { range: 1900, heading: 25, pitch: -24, drift: 30 },
