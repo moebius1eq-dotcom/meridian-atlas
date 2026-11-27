@@ -1,0 +1,19 @@
+Copyright (c) 2026 moebius1eq-dotcom. All rights reserved.
+
+This website, including its source code, design, layout, text, data, drawings,
+3D models and other original content, is the proprietary property of the
+copyright holder.
+
+No licence is granted. You may view the published website in a browser, but you
+may not copy, modify, distribute, sublicense, sell, publish or create derivative
+works from any part of it without the copyright holder's prior written permission.
+
+The fact that this source code can be viewed publicly does not grant any right to
+use it.
+
+Third-party material is not covered by this notice and stays under its owners' terms:
+  - Earth imagery: NASA Visible Earth / Blue Marble and NASA GIBS (public domain).
+  - Satellite and street map tiles: Esri and its data providers.
+  - Building footprints: OpenStreetMap contributors (ODbL), served by OpenFreeMap.
+  - Libraries: CesiumJS (Apache-2.0), three.js (MIT), @mapbox/vector-tile and pbf (BSD-3-Clause).
+  - Fonts: General Sans and Sentient by Indian Type Foundry, via Fontshare (ITF Free Font License).

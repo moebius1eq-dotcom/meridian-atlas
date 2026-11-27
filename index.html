@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meridian — Portfolio 2026</title>
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&f[]=sentient@300,400,300i,400i&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.147.0/Build/Cesium/Widgets/widgets.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/cesium@1.147.0/Build/Cesium/Cesium.js"></script>
+</head>
+<body class="home story-mode">
+  <header class="nav">
+    <a class="wordmark" href="index.html">Meridian<span>®</span></a>
+    <div class="nav-right">
+      <span class="nav-chapter" id="nav-chapter"></span>
+      <button class="pill" id="to-explore">Explore the globe</button>
+      <button class="pill ghost" id="to-story">Back to the story</button>
+    </div>
+  </header>
+
+  <!-- The globe stays fixed behind everything; the story scrolls over it -->
+  <div class="stage" id="map">
+    <div id="cesium"></div>
+    <div id="markers"></div>
+    <div id="card" class="card" hidden></div>
+
+    <form class="place-search explore-only" id="place-search" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+      <input id="place-q" type="search" placeholder="Search any place or address" aria-label="Search any place" autocomplete="off">
+      <p id="place-msg" class="place-msg" hidden></p>
+    </form>
+
+    <div class="map-top explore-only">
+      <div class="seg" role="group" aria-label="Close-up imagery">
+        <button id="base-sat" aria-pressed="true">Satellite</button>
+        <button id="base-map" aria-pressed="false">Map</button>
+      </div>
+    </div>
+
+    <div class="zoom explore-only" role="group" aria-label="Map controls">
+      <button id="zoom-in" aria-label="Zoom in">+</button>
+      <button id="zoom-out" aria-label="Zoom out">−</button>
+      <button id="tilt" aria-label="Tilt to 3D view" title="3D view" class="tilt">3D</button>
+      <button id="home" aria-label="Return to full globe" title="Full globe">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><ellipse cx="12" cy="12" rx="3.5" ry="8"/><path d="M4 12h16"/></svg>
+      </button>
+    </div>
+
+    <div id="sitebar" class="sitebar explore-only" hidden></div>
+    <p class="hint explore-only">Scroll to zoom anywhere · Double-click to dive in · Ctrl + drag to tilt</p>
+    <div class="credits"><span>© 2026 Meridian. All rights reserved.</span><span id="earth-credit"></span><div id="credits"></div></div>
+  </div>
+
+  <main class="story" id="story" aria-label="Portfolio story"></main>
+
+  <aside class="panel explore-only" aria-label="Portfolio">
+    <div class="panel-head">
+      <h2>Portfolio</h2>
+      <p id="panel-sub"></p>
+    </div>
+    <dl class="figures" id="stats"></dl>
+    <input id="search" class="search" type="search" placeholder="Filter projects" aria-label="Filter projects">
+    <ul class="plist" id="plist"></ul>
+  </aside>
+
+  <div id="veil"></div>
+  <script type="module" src="js/globe.js"></script>
+</body>
+</html>

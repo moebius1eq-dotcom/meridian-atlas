@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project — Meridian</title>
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&f[]=sentient@300,400,300i,400i&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="importmap">
+    { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    } }
+  </script>
+</head>
+<body class="project">
+  <header class="topbar">
+    <a class="wordmark" href="index.html#explore">Meridian<span>®</span></a>
+    <nav><a class="navlink" href="index.html">The story</a><a class="navlink" href="index.html#explore">← Globe</a></nav>
+  </header>
+
+  <main id="main">
+    <section class="p-hero wrap">
+      <div><p class="eyebrow" id="loc"></p><h1 id="name"></h1></div>
+      <div class="p-actions"><span id="status" class="status"></span><a id="site-link" class="pill ghost" href="index.html">View in 3D on the globe</a></div>
+    </section>
+
+    <div class="wrap">
+    <section class="viewer" aria-label="3D view">
+      <canvas id="model"></canvas>
+      <div id="ue5" hidden></div>
+      <div class="viewer-bar">
+        <div class="seg" role="group" aria-label="3D view source">
+          <button id="mode-web" aria-pressed="true">3D model</button>
+          <button id="mode-ue5" aria-pressed="false">Unreal Engine live</button>
+        </div>
+        <div class="legend" id="legend"><span><i class="built"></i>Built</span><span><i class="planned"></i>Still to build</span></div>
+      </div>
+      <p class="viewer-hint" id="viewer-hint">Drag to orbit · Click, then scroll to zoom · Right-drag to pan</p>
+    </section>
+    </div>
+
+    <div class="wrap">
+      <section class="overview">
+        <div>
+          <p class="lead" id="summary"></p>
+          <dl class="team" id="team"></dl>
+        </div>
+        <div class="kpis" id="kpis"></div>
+      </section>
+
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <section id="panel-updates" role="tabpanel"></section>
+      <section id="panel-drawings" role="tabpanel" hidden></section>
+      <section id="panel-proposals" role="tabpanel" hidden></section>
+      <section id="panel-materials" role="tabpanel" hidden></section>
+
+      <footer class="p-foot"><span>Meridian · Portfolio intelligence</span><span>Confidential — prepared for investors · © 2026 Meridian. All rights reserved.</span></footer>
+    </div>
+  </main>
+
+  <dialog id="dlg"></dialog>
+  <script type="module" src="js/project.js"></script>
+</body>
+</html>
