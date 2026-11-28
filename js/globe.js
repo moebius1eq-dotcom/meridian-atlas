@@ -3,6 +3,7 @@ import { initBuildings } from './buildings.js';
 import { GOOGLE_MAPS_API_KEY } from './config.js';
 import { initStory, ROUTE } from './story.js';
 import { prefetchSites } from './prefetch.js';
+import { initClouds } from './clouds.js';
 
 const C = window.Cesium;
 const $ = id => document.getElementById(id);
@@ -12,6 +13,8 @@ const $ = id => document.getElementById(id);
 // Mid-zoom: NASA Blue Marble shaded relief and ocean floor, cloud-free (8192×4096, NASA GIBS).
 const ORBIT_IMAGE = ['assets/earth-clouds-8k.jpg', 'NASA Blue Marble'];
 const RELIEF_IMAGE = ['assets/earth-relief-8k.jpg', 'NASA Blue Marble relief'];
+// Night side: NASA Black Marble city lights (VIIRS, 8192×4096, NASA GIBS)
+const NIGHT_IMAGE = ['assets/earth-night-8k.jpg', 'NASA Black Marble'];
 // Close-up views fade in as you zoom toward the ground
 const SATELLITE = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
 const PLACE_LABELS = 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}';
@@ -32,8 +35,22 @@ scene.backgroundColor = C.Color.TRANSPARENT;
 if (scene.sun) scene.sun.show = false;
 if (scene.moon) scene.moon.show = false;
 scene.globe.baseColor = C.Color.fromCssColorString('#cfd8dc');
-scene.globe.showGroundAtmosphere = true;
 scene.skyAtmosphere.show = false;   // its glow draws a dark rim against the ivory page
+
+// Real time and the real sun: the clock runs at 1× from now, so the day/night line sits where it
+// does on Earth right now and creeps west as the minutes pass
+viewer.clock.currentTime = C.JulianDate.now();
+viewer.clock.multiplier = 1;
+viewer.clock.shouldAnimate = true;
+scene.light = new C.SunLight();
+const globe = scene.globe;
+globe.enableLighting = true;
+globe.dynamicAtmosphereLighting = true;
+globe.dynamicAtmosphereLightingFromSun = true;
+// Cesium only shades the far-away globe by default; keep day and night at every height, so a city
+// at night is dark even at street level
+globe.lightingFadeOutDistance = 1; globe.lightingFadeInDistance = 2;
+globe.showGroundAtmosphere = false;   // its night shading would paint over the city lights
 scene.globe.maximumScreenSpaceError = 1.5;
 scene.globe.tileCacheSize = 1000;   // keep visited sites in memory so revisiting is instant
 const ssc = scene.screenSpaceCameraController;
@@ -43,9 +60,11 @@ ssc.maximumZoomDistance = 40_000_000;
 const layers = viewer.imageryLayers;
 const nasaLayer = ([url, credit]) => C.ImageryLayer.fromProviderAsync(C.SingleTileImageryProvider.fromUrl(url, { credit }));
 layers.add(nasaLayer(RELIEF_IMAGE));
+// Blue Marble with its own (static) clouds: only used if the live cloud map can't be reached
 const orbitLayer = nasaLayer(ORBIT_IMAGE);
 layers.add(orbitLayer);
-$('earth-credit').textContent = 'Earth imagery: NASA';
+let bakedClouds = false;
+$('earth-credit').textContent = 'Earth imagery: NASA · Live clouds: Matt Eason, EUMETSAT, NOAA';
 
 const satLayer = layers.addImageryProvider(new C.UrlTemplateImageryProvider({
   url: SATELLITE, maximumLevel: 19, credit: 'Imagery © Esri, Maxar, Earthstar Geographics',
@@ -56,6 +75,14 @@ const labelLayer = layers.addImageryProvider(new C.UrlTemplateImageryProvider({
 const mapLayer = layers.addImageryProvider(new C.UrlTemplateImageryProvider({
   url: STREET_MAP, maximumLevel: 19, credit: 'Map © Esri, HERE, Garmin, OpenStreetMap contributors',
 }));
+const nightLayer = nasaLayer(NIGHT_IMAGE);
+nightLayer.dayAlpha = 0; nightLayer.nightAlpha = 1;   // city lights only where it is night
+nightLayer.brightness = 2.6; nightLayer.contrast = 1.5; nightLayer.gamma = 0.7;   // deep night, bright cities
+layers.add(nightLayer);
+layers.raiseToTop(labelLayer);
+
+const clouds = initClouds(C, viewer);
+clouds.ready.catch(() => { bakedClouds = true; console.warn('Live clouds unavailable, using NASA Blue Marble clouds'); });
 let basemap = 'sat';
 function setBasemap(b) {
   basemap = b;
@@ -276,7 +303,8 @@ const scratch = new C.Cartesian2();
 scene.preRender.addEventListener(() => {
   const h = height();
   if (google3D) { google3D.show = h < 60_000; scene.globe.show = !google3D.show; }
-  orbitLayer.alpha = smooth(4_500_000, 9_000_000, h);   // clouds clear as you descend
+  orbitLayer.alpha = bakedClouds ? smooth(4_500_000, 9_000_000, h) : 0;   // fallback clouds clear as you descend
+  nightLayer.alpha = smooth(12_000, 120_000, h);   // city lights from orbit; up close the city itself is dark
   orbitLayer.show = orbitLayer.alpha > 0.01;
   const close = smooth(3_500_000, 1_200_000, h);
   satLayer.alpha = basemap === 'sat' ? close : 0;

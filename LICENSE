@@ -12,7 +12,8 @@ The fact that this source code can be viewed publicly does not grant any right t
 use it.
 
 Third-party material is not covered by this notice and stays under its owners' terms:
-  - Earth imagery: NASA Visible Earth / Blue Marble and NASA GIBS (public domain).
+  - Earth imagery: NASA Visible Earth / Blue Marble, Black Marble and NASA GIBS (public domain).
+  - Live cloud map: Matt Eason's Live Cloud Maps (clouds.matteason.co.uk), from EUMETSAT and NOAA satellite data.
   - Satellite and street map tiles: Esri and its data providers.
   - Building footprints: OpenStreetMap contributors (ODbL), served by OpenFreeMap.
   - Libraries: CesiumJS (Apache-2.0), three.js (MIT), @mapbox/vector-tile and pbf (BSD-3-Clause).

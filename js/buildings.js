@@ -1,7 +1,8 @@
 // 3D buildings for close-up views, anywhere on Earth.
 // Footprints, heights and recorded colours come from OpenStreetMap via OpenFreeMap vector tiles
 // (free, no key). Each building is extruded to its real height and drawn with a facade shader:
-// its colour, floor-by-floor window bands and glass that reflects the light.
+// its colour, floor-by-floor window bands and glass, lit by the real sun — dark with lit
+// windows when it is night there.
 import { VectorTile } from 'https://esm.sh/@mapbox/vector-tile@2.0.3';
 import Pbf from 'https://esm.sh/pbf@4.0.1';
 
@@ -24,8 +25,16 @@ czm_material czm_getMaterial(czm_materialInput mi) {
   mat3 eyeToLocal = mat3(eyeCol0, eyeCol1, eyeCol2);
   vec3 p = camLocal + eyeToLocal * (-mi.positionToEyeEC);
   vec3 n = normalize(eyeToLocal * mi.normalEC);
-  m.diffuse = base; m.specular = 0.03; m.shininess = 8.0;
-  if (n.z > 0.6) { m.diffuse = base * 0.88; return m; }          // roof
+  // local "up" in eye space, and how high the sun stands over this spot
+  vec3 upEC = vec3(eyeToLocal[0].z, eyeToLocal[1].z, eyeToLocal[2].z);
+  vec3 sun = czm_lightDirectionEC;
+  float day = smoothstep(-0.07, 0.12, dot(sun, upEC));
+  vec3 nEC = normalize(mi.normalEC);
+  vec3 V = normalize(mi.positionToEyeEC);
+  float lam = max(dot(nEC, sun), 0.0);
+  float light = mix(0.055, 0.40 + 0.78 * lam, day);   // sky + sun by day, faint moonlight by night
+  m.diffuse = vec3(0.0); m.specular = 0.0;
+  if (n.z > 0.6) { m.emission = base * 0.88 * light; return m; }   // roof
   float u = dot(p.xy, normalize(vec2(-n.y, n.x))) / 3.1;       // window columns every 3.1 m
   float v = p.z / 3.6;                                           // floors every 3.6 m
   float fu = fwidth(u), fv = fwidth(v);
@@ -39,11 +48,18 @@ czm_material czm_getMaterial(czm_materialInput mi) {
   float coverage = (x1 - x0) * (y1 - y0);
   float far = smoothstep(0.18, 0.4, max(fu, fv));
   float win = mix(pattern, coverage, far) * step(0.6, p.z);
-  float fres = pow(1.0 - abs(dot(normalize(mi.positionToEyeEC), mi.normalEC)), 3.0);
-  float r = mix(hash12(floor(vec2(u, v))), 0.5, far);   // per-pane variation, averaged when far to avoid shimmer
+  vec2 cell = floor(vec2(u, v));
+  float fres = pow(1.0 - abs(dot(V, nEC)), 3.0);
+  float r = mix(hash12(cell), 0.5, far);   // per-pane variation, averaged when far to avoid shimmer
   vec3 glass = mix(vec3(0.17, 0.21, 0.26), vec3(0.58, 0.66, 0.74), clamp(fres + r * 0.28, 0.0, 1.0));
-  m.diffuse = mix(base, glass, win);
-  m.specular = mix(0.03, 0.45, win); m.shininess = mix(8.0, 60.0, win);
+  vec3 col = mix(base, glass, win) * light;
+  // sun glinting off the glass
+  col += win * day * vec3(1.0, 0.96, 0.9) * pow(max(dot(reflect(-sun, nEC), V), 0.0), 60.0) * 0.8;
+  // at night about three in ten windows are lit, in warm interior light
+  float lit = mix(step(0.70, hash12(cell + 17.31)), 0.30, far);
+  float glow = mix(0.7, 1.15, hash12(cell + 3.7));
+  col += win * lit * (1.0 - day) * vec3(1.0, 0.74, 0.42) * glow * mix(0.85, 0.6, far);
+  m.emission = col;
   return m;
 }`;
 const VS = `
@@ -85,20 +101,10 @@ export function initBuildings(C, viewer) {
     materialSupport: C.MaterialAppearance.MaterialSupport.BASIC,
   });
 
-  // Shade the buildings from a light that follows the camera, so they read well at any hour or place
-  const light = new C.DirectionalLight({ direction: new C.Cartesian3(1, 0, 0), intensity: 2.4 });
-  scene.light = light;
-  const d = new C.Cartesian3(), r = new C.Cartesian3(), u = new C.Cartesian3();
   // Local frame for the facade grid; re-anchored only when the camera is high or far away
   let origin = null, toLocal = new C.Matrix4();
   const m3a = new C.Matrix3(), m3b = new C.Matrix3(), m3c = new C.Matrix3();
   scene.preRender.addEventListener(() => {
-    C.Cartesian3.multiplyByScalar(camera.rightWC, 0.75, r);
-    C.Cartesian3.multiplyByScalar(camera.upWC, -0.45, u);
-    C.Cartesian3.add(camera.directionWC, r, d);
-    C.Cartesian3.add(d, u, d);
-    C.Cartesian3.normalize(d, light.direction);
-
     const h = camera.positionCartographic.height;
     const ground = C.Cartesian3.fromRadians(camera.positionCartographic.longitude, camera.positionCartographic.latitude, 0);
     if (!origin || (h > LOAD_BELOW && C.Cartesian3.distance(origin, ground) > 5_000) || C.Cartesian3.distance(origin, ground) > 40_000) {
